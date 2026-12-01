@@ -6,6 +6,7 @@
 //
 
 import Foundation
+import GermConvenience
 
 extension Atproto.DIDDocument {
 	/// What ``Service/validate(endpoint:policy:)`` will accept. Strict unless
@@ -36,14 +37,15 @@ extension Atproto.DIDDocument.Service {
 	/// hands back a URL nothing has screened.
 	///
 	/// This is a name-level contract: it rejects reserved-address literals in
-	/// every spelling the platform's parsers accept, plus name space that is
-	/// defined to resolve locally. It does not resolve names, so it cannot see
-	/// a public name that resolves — or rebinds after any one-shot check — to a
-	/// reserved address. URLSession offers no hook into the resolution its
-	/// connections actually use, so that gap is closed elsewhere: the https
-	/// requirement means a listener at a reserved address must still present a
-	/// valid certificate for the attacker's chosen name, and the OS
-	/// local-network entitlement gates connections into private address space.
+	/// every spelling the platform's parsers or WHATWG URL parsing (`URL.origin`)
+	/// accept, plus name space that is defined to resolve locally. It does not
+	/// resolve names, so it cannot see a public name that resolves — or rebinds
+	/// after any one-shot check — to a reserved address. URLSession offers no
+	/// hook into the resolution its connections actually use, so that gap is
+	/// closed elsewhere: the https requirement means a listener at a reserved
+	/// address must still present a valid certificate for the attacker's chosen
+	/// name, and the OS local-network entitlement gates connections into
+	/// private address space.
 	package static func validate(
 		endpoint: URL,
 		policy: Atproto.DIDDocument.EndpointPolicy = .default
@@ -51,14 +53,21 @@ extension Atproto.DIDDocument.Service {
 		let scheme = endpoint.scheme?.lowercased()
 		//already strips the brackets around an IPv6 literal
 		let host = endpoint.host(percentEncoded: false) ?? ""
-		let exempt = policy.allowsInsecureLoopback && loopback(host: host)
+		//nil on any URLAuthority parse or port failure, failing closed below
+		let whatwgHost = try? URLAuthority(of: endpoint).host
+		let exempt =
+			policy.allowsInsecureLoopback && loopback(host: host)
+			&& whatwgHost.map(loopback(host:)) == true
 
 		guard scheme == "https" || (exempt && scheme == "http") else {
 			throw Atproto.DIDDocument.Errors
 				.insecureServiceUrlScheme(endpoint.scheme)
 		}
 
-		guard permitted(host: host) || exempt else {
+		guard
+			(permitted(host: host) && whatwgHost.map(permitted(host:)) == true)
+				|| exempt
+		else {
 			throw Atproto.DIDDocument.Errors.disallowedServiceUrlHost(host)
 		}
 	}
@@ -90,7 +99,7 @@ extension Atproto.DIDDocument.Service {
 		if host.hasSuffix(".") {
 			host.removeLast()
 		}
-		//defensive: URL.host() unwraps these, URLComponents.host does not
+		//URL.host() unwraps these, while URLAuthority.host brackets IPv6 literals
 		if host.hasPrefix("["), host.hasSuffix("]") {
 			host = String(host.dropFirst().dropLast())
 		}
