@@ -1,5 +1,12 @@
 # @germ-network/atprototypes
 
+## 0.13.0
+
+### Minor Changes
+
+- [#84](https://github.com/germ-network/AtprotoTypes/pull/84) [`c81a084`](https://github.com/germ-network/AtprotoTypes/commit/c81a084f2e46d00e32fbe53e96fdab4bb797a825) Thanks [@ThisIsMissEm](https://github.com/ThisIsMissEm)! - Raise the minimum Swift version to 6.3 and the minimum platforms to iOS 18 and
+  macOS 15.
+
 ## 0.12.0
 
 ### Minor Changes
@@ -163,7 +170,6 @@
     - e.g. XRPCRequest -> XRPC.Request
 
   # Mocks
-
   - make a new `AtprotoTypesMocks` target
     - This way, Tests and Previews can import
   - keep the `Mockable` target separate as it may get broken out into a higher package if needed in shared libraries
