@@ -7,11 +7,10 @@
 
 import Foundation
 
-///256-bit unsigned integers as four `UInt64` limbs, least significant first —
-///not `UInt128`, deliberately: this package floors at iOS 16 / macOS 13, and
-///the stdlib's `UInt128` needs iOS 18 / macOS 15. `multipliedFullWidth(by:)`
-///gives the same 128-bit intermediate a `UInt128` product would, without the
-///floor bump.
+///256-bit unsigned integers as four `UInt64` limbs, least significant first.
+///`multipliedFullWidth(by:)` gives the 128-bit intermediate a stdlib
+///`UInt128` product would; the limb layout predates the iOS 18 / macOS 15
+///floor, which now makes `UInt128` available.
 enum Secp256k1 {}
 
 extension Secp256k1 {

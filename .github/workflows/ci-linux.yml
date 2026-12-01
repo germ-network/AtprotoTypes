@@ -24,7 +24,7 @@ jobs:
     name: Lint
     runs-on: ubuntu-26.04
     container:
-      image: swift:6.4
+      image: swift:6.3
     timeout-minutes: 30
     steps:
       - name: Checkout
@@ -41,10 +41,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # The 6.3 floor (swift-tools-version in Package.swift) is covered by
-        # the Apple workflow only.
         swift-version:
-          - '6.4'
+          - '6.3'
+          - 'latest'
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
