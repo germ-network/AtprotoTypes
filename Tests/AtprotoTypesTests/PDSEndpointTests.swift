@@ -46,6 +46,10 @@ struct PDSEndpointTests {
 			"https://[2606:4700:4700::1111]",
 			//1.1.1.1 to every parser we consult
 			"https://16843009",
+			//WHATWG reads these exactly as the other parsers do
+			"https://pds.example.com.",
+			"https://xn--bcher-kva.ch",
+			"https://PDS.Example.COM",
 		]
 	)
 	func acceptsPublicHttpsEndpoints(_ endpoint: String) throws {
@@ -126,6 +130,43 @@ struct PDSEndpointTests {
 		}
 	}
 
+	//URL.origin canonicalizes hosts the WHATWG way, so a spelling no other
+	//parser reads as an address can still be rewritten to a blocked one
+	@Test(
+		arguments: [
+			"https://0x.0x.0x.0x",
+			"https://10.1.2.0x",
+			"https://127.0.0.0x",
+			"https://127.0x.0x.1",
+			//IDNA maps percent-encoded fullwidth digits to ASCII ones
+			"https://%EF%BC%91%EF%BC%92%EF%BC%97.0.0.1",
+		]
+	)
+	func rejectsHostsWhatwgRewritesToBlockedAddresses(_ endpoint: String) throws {
+		let document = try document(endpoint: endpoint)
+		let host = try #require(URL(string: endpoint)?.host(percentEncoded: false))
+
+		#expect(throws: Atproto.DIDDocument.Errors.disallowedServiceUrlHost(host)) {
+			try document.pdsUrl
+		}
+	}
+
+	//a host URL.origin cannot canonicalize gives no origin to connect to
+	@Test(
+		arguments: [
+			"https://1.2.3.4.5",
+			"https://pds.example.256",
+		]
+	)
+	func rejectsHostsWhatwgCannotParse(_ endpoint: String) throws {
+		let document = try document(endpoint: endpoint)
+		let host = try #require(URL(string: endpoint)?.host(percentEncoded: false))
+
+		#expect(throws: Atproto.DIDDocument.Errors.disallowedServiceUrlHost(host)) {
+			try document.pdsUrl
+		}
+	}
+
 	@Test(
 		arguments: [
 			//the dev-env default
@@ -188,6 +229,28 @@ struct PDSEndpointTests {
 			(
 				"https://0177.0.0.1",
 				Atproto.DIDDocument.Errors.disallowedServiceUrlHost("0177.0.0.1")
+			),
+			//the WHATWG reading is not loopback either, and must agree too
+			(
+				"https://0x.0x.0x.0x",
+				Atproto.DIDDocument.Errors.disallowedServiceUrlHost("0x.0x.0x.0x")
+			),
+			(
+				"http://127.0.0.0x",
+				Atproto.DIDDocument.Errors.insecureServiceUrlScheme("http")
+			),
+			(
+				"https://127.0.0.0x",
+				Atproto.DIDDocument.Errors.disallowedServiceUrlHost("127.0.0.0x")
+			),
+			//loopback to the other parsers, but no origin the WHATWG way
+			(
+				"http://127.0.0.08",
+				Atproto.DIDDocument.Errors.insecureServiceUrlScheme("http")
+			),
+			(
+				"http://[::1%25lo0]:2583",
+				Atproto.DIDDocument.Errors.insecureServiceUrlScheme("http")
 			),
 		]
 	)
