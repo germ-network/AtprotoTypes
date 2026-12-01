@@ -1,11 +1,11 @@
-// swift-tools-version: 6.2
+// swift-tools-version: 6.3
 // The swift-tools-version declares the minimum version of Swift required to build this package.
 
 import PackageDescription
 
 let package = Package(
 	name: "AtprotoTypes",
-	platforms: [.iOS(.v16), .macOS(.v13)],
+	platforms: [.iOS(.v18), .macOS(.v15)],
 	products: [
 		// Products define the executables and libraries a package produces, making them visible to other packages.
 		.library(
@@ -24,7 +24,7 @@ let package = Package(
 		.package(url: "https://github.com/swift-libp2p/swift-bases.git", from: "0.2.0"),
 		.package(
 			url: "https://github.com/germ-network/GermConvenience.git",
-			.upToNextMinor(from: "0.15.0")
+			.upToNextMinor(from: "0.16.0")
 		),
 		.package(
 			url: "https://github.com/apple/swift-crypto.git",
