@@ -1,5 +1,11 @@
 # @germ-network/atprototypes
 
+## 0.13.1
+
+### Patch Changes
+
+- [#89](https://github.com/germ-network/AtprotoTypes/pull/89) [`75cc51a`](https://github.com/germ-network/AtprotoTypes/commit/75cc51ab8e9d8b5ef3fddfc450a046a1f11b839b) Thanks [@germ-mark-llm](https://github.com/germ-mark-llm)! - Service endpoint validation also screens the host as WHATWG URL parsing reads it (the reading `URL.origin` uses), rejecting hosts it rewrites to blocked addresses or reserved names, or cannot parse.
+
 ## 0.13.0
 
 ### Minor Changes
